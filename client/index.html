@@ -32,20 +32,19 @@
     <!-- Sticky Header -->
     <header class="site-header" id="siteHeader">
       <div class="header-content">
-        <a href="#heroSection" class="logo" data-testid="link-logo">FlowState</a>
+        <a href="#/home" class="logo" data-testid="link-logo">FlowState</a>
         
         <nav class="nav-links" id="navLinks">
-          <a href="#heroSection" class="nav-link" data-testid="link-home">Home</a>
-          <a href="#habitSection" class="nav-link" data-testid="link-habit">Habit Tracker</a>
-          <a href="#analyticsSection" class="nav-link" data-testid="link-peak">Peak Times</a>
-          <a href="#focusSaysSection" class="nav-link" data-testid="link-focus-says">What the Focus Says</a>
+          <a href="#/home" class="nav-link" data-testid="link-home">Home</a>
+          <a href="#/pricing" class="nav-link" data-testid="link-pricing">Pricing</a>
         </nav>
         
         <div class="auth-buttons" id="authButtons">
-          <button class="auth-btn signup-btn" id="signupBtn" data-testid="button-signup">Sign up</button>
-          <button class="auth-btn login-btn" id="loginBtn" data-testid="button-login">Log in</button>
+          <button class="auth-btn signup-btn" id="signupBtn" data-testid="button-signup" onclick="navigateTo('/signup')">Sign up</button>
+          <button class="auth-btn login-btn" id="loginBtn" data-testid="button-login" onclick="navigateTo('/login')">Log in</button>
+          <button class="auth-btn account-btn hidden" id="accountBtn" data-testid="button-account">Account</button>
           <button class="auth-btn logout-btn hidden" id="logoutBtn" data-testid="button-logout">Log out</button>
-          <button class="auth-btn upgrade-btn" id="upgradeBtn" data-testid="button-upgrade">Upgrade</button>
+          <button class="auth-btn upgrade-btn" id="upgradeBtn" data-testid="button-upgrade" onclick="navigateTo('/pricing')">Upgrade</button>
         </div>
         
         <button class="hamburger" id="hamburgerBtn" data-testid="button-hamburger">
@@ -57,144 +56,395 @@
       
       <!-- Mobile menu -->
       <div class="mobile-menu" id="mobileMenu">
-        <a href="#heroSection" class="mobile-nav-link" data-testid="mobile-link-home">Home</a>
-        <a href="#habitSection" class="mobile-nav-link" data-testid="mobile-link-habit">Habit Tracker</a>
-        <a href="#analyticsSection" class="mobile-nav-link" data-testid="mobile-link-peak">Peak Times</a>
-        <a href="#focusSaysSection" class="mobile-nav-link" data-testid="mobile-link-focus-says">What the Focus Says</a>
+        <a href="#/home" class="mobile-nav-link" data-testid="mobile-link-home">Home</a>
+        <a href="#/pricing" class="mobile-nav-link" data-testid="mobile-link-pricing">Pricing</a>
         <div class="mobile-auth-buttons">
-          <button class="auth-btn signup-btn" id="mobileSignupBtn" data-testid="mobile-button-signup">Sign up</button>
-          <button class="auth-btn login-btn" id="mobileLoginBtn" data-testid="mobile-button-login">Log in</button>
+          <button class="auth-btn signup-btn" id="mobileSignupBtn" data-testid="mobile-button-signup" onclick="navigateTo('/signup')">Sign up</button>
+          <button class="auth-btn login-btn" id="mobileLoginBtn" data-testid="mobile-button-login" onclick="navigateTo('/login')">Log in</button>
+          <button class="auth-btn account-btn hidden" id="mobileAccountBtn" data-testid="mobile-button-account">Account</button>
           <button class="auth-btn logout-btn hidden" id="mobileLogoutBtn" data-testid="mobile-button-logout">Log out</button>
-          <button class="auth-btn upgrade-btn" id="mobileUpgradeBtn" data-testid="mobile-button-upgrade">Upgrade</button>
+          <button class="auth-btn upgrade-btn" id="mobileUpgradeBtn" data-testid="mobile-button-upgrade" onclick="navigateTo('/pricing')">Upgrade</button>
         </div>
       </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero-section" id="heroSection">
-      <div class="hero-content">
-        <!-- Boombox V3 -->
-        <div class="boombox-container">
-          <!-- Handle (thinner, metal bar style) -->
-          <div class="boombox-handle">
-            <div class="handle-bar"></div>
-            <div class="handle-mount handle-mount-left"></div>
-            <div class="handle-mount handle-mount-right"></div>
-          </div>
-          
-          <!-- Antenna -->
-          <div class="boombox-antenna"></div>
-          
-          <!-- Main Boombox Body -->
-          <div class="boombox">
-            <!-- Outer chassis -->
-            <div class="boombox-chassis">
-              <!-- Top control strip -->
-              <div class="top-control-strip">
-                <button class="strip-btn" data-testid="button-play">PLAY</button>
-                <button class="strip-btn" data-testid="button-stop">STOP</button>
-                <button class="strip-btn rec-btn" data-testid="button-rec">REC</button>
-              </div>
-              
-              <!-- Inner faceplate -->
-              <div class="boombox-faceplate">
-                <!-- Left Speaker -->
-                <div class="speaker speaker-left" data-testid="speaker-left">
-                  <div class="speaker-outer-ring"></div>
-                  <div class="speaker-grille"></div>
-                  <div class="speaker-center-cap"></div>
-                </div>
-
-                <!-- Center Panel -->
-                <div class="center-panel">
-                  <!-- Controls Row -->
-                  <div class="controls-row">
-                    <div class="knob-group">
-                      <div class="knob" data-testid="knob-volume">
-                        <div class="knob-notch"></div>
-                      </div>
-                      <span class="knob-label">VOL</span>
-                    </div>
-                    <div class="knob-group">
-                      <div class="knob" data-testid="knob-tone">
-                        <div class="knob-notch"></div>
-                      </div>
-                      <span class="knob-label">TONE</span>
-                    </div>
-                    <div class="control-buttons">
-                      <button class="control-btn pause-btn" id="pauseBtn" data-testid="button-pause" disabled>Hold up</button>
-                      <button class="control-btn giveup-btn" id="giveupBtn" data-testid="button-giveup" disabled>I'm folding</button>
-                    </div>
-                  </div>
-
-                  <!-- Cassette Deck -->
-                  <div class="cassette-deck">
-                    <div class="cassette-frame">
-                      <div class="cassette-window">
-                        <div class="cassette-content">
-                          <div class="cassette-label">NOW PLAYING</div>
-                          <div class="timer-display" id="timerDisplay" data-testid="text-timer">25:00</div>
-                          <div class="now-playing-row">
-                            <span class="platform-badge" id="platformBadge"></span>
-                            <span class="now-playing-label" id="nowPlayingLabel"></span>
-                          </div>
-                        </div>
-                        <!-- Cassette door -->
-                        <div class="cassette-door" id="cassetteDoor">
-                          <div class="door-lip"></div>
-                        </div>
-                      </div>
-                      <div class="cassette-reels">
-                        <div class="reel reel-left"></div>
-                        <div class="reel reel-right"></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Preset buttons and Lock in -->
-                  <div class="session-setup" id="sessionSetup">
-                    <div class="preset-buttons">
-                      <button class="preset-btn" data-minutes="25" data-testid="button-preset-25">25</button>
-                      <button class="preset-btn" data-minutes="45" data-testid="button-preset-45">45</button>
-                      <button class="preset-btn" data-minutes="55" data-testid="button-preset-55">55</button>
-                      <input type="number" id="customMinutes" class="custom-input" placeholder="Custom" min="1" max="180" data-testid="input-custom-minutes" />
-                    </div>
-                    <button class="lock-in-btn" id="lockInBtn" data-testid="button-lock-in">Lock in</button>
-                  </div>
-                </div>
-
-                <!-- Right Speaker -->
-                <div class="speaker speaker-right" data-testid="speaker-right">
-                  <div class="speaker-outer-ring"></div>
-                  <div class="speaker-grille"></div>
-                  <div class="speaker-center-cap"></div>
-                </div>
-              </div>
-
-              <!-- Hardware details -->
-              <div class="screw screw-tl"></div>
-              <div class="screw screw-tr"></div>
-              <div class="screw screw-bl"></div>
-              <div class="screw screw-br"></div>
-              <div class="vent vent-left"></div>
-              <div class="vent vent-right"></div>
+    <!-- ====== PAGE: HOME ====== -->
+    <div class="page" id="page-home">
+      <!-- Hero Section with Boombox -->
+      <section class="hero-section" id="heroSection">
+        <div class="hero-content">
+          <!-- Boombox V3 (Compact) -->
+          <div class="boombox-container">
+            <!-- Handle (thinner, metal bar style) -->
+            <div class="boombox-handle">
+              <div class="handle-bar"></div>
+              <div class="handle-mount handle-mount-left"></div>
+              <div class="handle-mount handle-mount-right"></div>
             </div>
             
-            <!-- Feet -->
-            <div class="boombox-feet">
-              <div class="foot foot-left"></div>
-              <div class="foot foot-right"></div>
+            <!-- Antenna -->
+            <div class="boombox-antenna"></div>
+            
+            <!-- Main Boombox Body -->
+            <div class="boombox">
+              <!-- Outer chassis -->
+              <div class="boombox-chassis">
+                <!-- Top control strip -->
+                <div class="top-control-strip">
+                  <button class="strip-btn" data-testid="button-play">PLAY</button>
+                  <button class="strip-btn" data-testid="button-stop">STOP</button>
+                  <button class="strip-btn rec-btn" data-testid="button-rec">REC</button>
+                </div>
+                
+                <!-- Inner faceplate -->
+                <div class="boombox-faceplate">
+                  <!-- Left Speaker -->
+                  <div class="speaker speaker-left" data-testid="speaker-left">
+                    <div class="speaker-outer-ring"></div>
+                    <div class="speaker-grille"></div>
+                    <div class="speaker-center-cap"></div>
+                  </div>
+
+                  <!-- Center Panel -->
+                  <div class="center-panel">
+                    <!-- Cassette Deck -->
+                    <div class="cassette-deck">
+                      <div class="cassette-frame">
+                        <div class="cassette-window">
+                          <div class="cassette-content">
+                            <div class="cassette-label">NOW PLAYING</div>
+                            <div class="timer-display" id="timerDisplay" data-testid="text-timer">25:00</div>
+                            <div class="now-playing-row">
+                              <span class="platform-badge" id="platformBadge"></span>
+                              <span class="now-playing-label" id="nowPlayingLabel"></span>
+                            </div>
+                          </div>
+                          <!-- Cassette door -->
+                          <div class="cassette-door" id="cassetteDoor">
+                            <div class="door-lip"></div>
+                          </div>
+                        </div>
+                        <div class="cassette-reels">
+                          <div class="reel reel-left"></div>
+                          <div class="reel reel-right"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Preset buttons and Lock in -->
+                    <div class="session-setup" id="sessionSetup">
+                      <div class="preset-buttons">
+                        <button class="preset-btn" data-minutes="25" data-testid="button-preset-25">25</button>
+                        <button class="preset-btn" data-minutes="45" data-testid="button-preset-45">45</button>
+                        <button class="preset-btn" data-minutes="55" data-testid="button-preset-55">55</button>
+                        <input type="number" id="customMinutes" class="custom-input" placeholder="Custom" min="1" max="180" data-testid="input-custom-minutes" />
+                      </div>
+                      <button class="lock-in-btn" id="lockInBtn" data-testid="button-lock-in">Lock in</button>
+                    </div>
+
+                    <!-- Controls Row -->
+                    <div class="controls-row">
+                      <div class="knob-group">
+                        <div class="knob" data-testid="knob-volume">
+                          <div class="knob-notch"></div>
+                        </div>
+                        <span class="knob-label">VOL</span>
+                      </div>
+                      <div class="control-buttons">
+                        <button class="control-btn pause-btn" id="pauseBtn" data-testid="button-pause" disabled>Hold up</button>
+                        <button class="control-btn giveup-btn" id="giveupBtn" data-testid="button-giveup" disabled>I'm folding</button>
+                      </div>
+                      <div class="knob-group">
+                        <div class="knob" data-testid="knob-tone">
+                          <div class="knob-notch"></div>
+                        </div>
+                        <span class="knob-label">TONE</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Right Speaker -->
+                  <div class="speaker speaker-right" data-testid="speaker-right">
+                    <div class="speaker-outer-ring"></div>
+                    <div class="speaker-grille"></div>
+                    <div class="speaker-center-cap"></div>
+                  </div>
+                </div>
+
+                <!-- Hardware details -->
+                <div class="screw screw-tl"></div>
+                <div class="screw screw-tr"></div>
+                <div class="screw screw-bl"></div>
+                <div class="screw screw-br"></div>
+                <div class="vent vent-left"></div>
+                <div class="vent vent-right"></div>
+              </div>
+              
+              <!-- Feet -->
+              <div class="boombox-feet">
+                <div class="foot foot-left"></div>
+                <div class="foot foot-right"></div>
+              </div>
             </div>
+          </div>
+
+          <!-- Distraction counter (shown during session) -->
+          <div class="distraction-counter" id="distractionCounter">
+            <span class="distraction-label">Distractions:</span>
+            <span class="distraction-count" id="distractionCount" data-testid="text-distraction-count">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Below the fold content -->
+      <main class="main-content">
+        <!-- Habit Tracker Section -->
+        <section class="section habit-section" id="habitSection">
+          <div class="section-header">
+            <h2 class="section-title">Habit Tracker</h2>
+            <button class="reset-btn" id="resetHabitBtn" data-testid="button-reset-habit">Reset month</button>
+          </div>
+          <p class="section-subtitle">31 days of focus. Each session marks your streak.</p>
+          <div class="habit-grid-wrapper">
+            <div class="habit-grid" id="habitGrid" data-testid="grid-habit"></div>
+            <!-- Habit gating overlay -->
+            <div class="gating-overlay habit-overlay" id="habitOverlay">
+              <span class="lock-icon">L</span>
+              <span class="gating-message" id="habitGatingMessage">Log in to unlock your streak.</span>
+            </div>
+          </div>
+          <div class="habit-stats">
+            <div class="stat-item">
+              <span class="stat-value" id="totalSessions" data-testid="text-total-sessions">0</span>
+              <span class="stat-label">Total sessions</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="currentStreak" data-testid="text-current-streak">0</span>
+              <span class="stat-label">Day streak</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="totalMinutes" data-testid="text-total-minutes">0</span>
+              <span class="stat-label">Minutes focused</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section class="section testimonials-section" id="testimonialsSection">
+          <h2 class="section-title">What users say</h2>
+          <div class="testimonials-grid">
+            <div class="testimonial-card" data-testid="card-testimonial-1">
+              <p class="testimonial-text">"Finally finished my thesis using this. The timer kept me honest."</p>
+              <span class="testimonial-author">-- Alex, grad student</span>
+            </div>
+            <div class="testimonial-card" data-testid="card-testimonial-2">
+              <p class="testimonial-text">"Love the boombox aesthetic. Makes study sessions feel less boring."</p>
+              <span class="testimonial-author">-- Jordan, design student</span>
+            </div>
+            <div class="testimonial-card" data-testid="card-testimonial-3">
+              <p class="testimonial-text">"My screen time dropped by 40% in the first week. Actually wild."</p>
+              <span class="testimonial-author">-- Sam, software engineer</span>
+            </div>
+            <div class="testimonial-card" data-testid="card-testimonial-4">
+              <p class="testimonial-text">"Simple, clean, and it works. No overcomplicated features."</p>
+              <span class="testimonial-author">-- Casey, freelancer</span>
+            </div>
+            <div class="testimonial-card" data-testid="card-testimonial-5">
+              <p class="testimonial-text">"The distraction tracker was a wake-up call. Now I actually focus."</p>
+              <span class="testimonial-author">-- Riley, content creator</span>
+            </div>
+            <div class="testimonial-card" data-testid="card-testimonial-6">
+              <p class="testimonial-text">"Been using it for a month. My habit streak is at 23 days."</p>
+              <span class="testimonial-author">-- Morgan, remote worker</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Peak Times Section -->
+        <section class="section analytics-section" id="analyticsSection">
+          <h2 class="section-title">Peak Times</h2>
+          <div class="analytics-content-wrapper">
+            <div class="insights-cards" id="insightsCards">
+              <div class="insight-card" data-testid="card-insight-peak">
+                <span class="insight-label">You lock in most at</span>
+                <span class="insight-value" id="peakHour">--</span>
+              </div>
+              <div class="insight-card" data-testid="card-insight-clean">
+                <span class="insight-label">Cleanest focus window</span>
+                <span class="insight-value" id="cleanestHour">--</span>
+              </div>
+              <div class="insight-card" data-testid="card-insight-distracted">
+                <span class="insight-label">Most distracted hour</span>
+                <span class="insight-value" id="distractedHour">--</span>
+              </div>
+            </div>
+            <div class="charts-container">
+              <div class="chart-wrapper">
+                <h3 class="chart-title">Sessions by hour</h3>
+                <div class="bar-chart" id="sessionsChart" data-testid="chart-sessions"></div>
+              </div>
+              <div class="chart-wrapper">
+                <h3 class="chart-title">Avg distractions by hour</h3>
+                <div class="bar-chart" id="distractionsChart" data-testid="chart-distractions"></div>
+              </div>
+            </div>
+            <!-- Peak Times gating overlay -->
+            <div class="gating-overlay analytics-overlay" id="analyticsOverlay">
+              <span class="lock-icon">L</span>
+              <span class="gating-message" id="analyticsGatingMessage">Locked. Log in to see your peak focus windows.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Newsletter Section (only for paid users) -->
+        <section class="section newsletter-section hidden" id="newsletterSection">
+          <h2 class="section-title">Join the Focus Collective</h2>
+          <p class="section-subtitle">Exclusive tips, updates, and priority vibes delivered weekly.</p>
+          <form class="newsletter-form" id="newsletterForm" data-testid="form-newsletter">
+            <input type="email" id="newsletterEmail" placeholder="your@email.com" required data-testid="input-newsletter-email" />
+            <button type="submit" class="submit-btn" data-testid="button-newsletter-submit">Subscribe</button>
+          </form>
+          <div class="newsletter-success hidden" id="newsletterSuccess">
+            You're in. Check your inbox for the good stuff.
+          </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="section contact-section" id="contactSection">
+          <h2 class="section-title">Get in touch</h2>
+          <p class="section-subtitle">Questions, feedback, or just want to say hi?</p>
+          <form class="contact-form" id="contactForm" data-testid="form-contact">
+            <input type="email" id="contactEmail" placeholder="your@email.com" required data-testid="input-contact-email" />
+            <textarea id="contactMessage" placeholder="What's on your mind?" rows="4" required data-testid="textarea-contact-message"></textarea>
+            <button type="submit" class="submit-btn" data-testid="button-contact-submit">Send it</button>
+          </form>
+          <div class="contact-success" id="contactSuccess">
+            Message drafted! We'll get back to you soon.
+          </div>
+        </section>
+
+        <!-- What the Focus Says Section -->
+        <section class="section focus-says-section" id="focusSaysSection">
+          <h2 class="section-title">What the Focus Says</h2>
+          <p class="section-subtitle">Wisdom from the grind. Refresh for a new vibe.</p>
+          <div class="focus-says-content">
+            <div class="focus-quotes-feed" id="focusQuotesFeed"></div>
+            <button class="shuffle-btn" id="shuffleBtn" data-testid="button-shuffle">Shuffle</button>
+            <!-- Focus Says gating overlay -->
+            <div class="gating-overlay focus-says-overlay" id="focusSaysOverlay">
+              <span class="lock-icon">L</span>
+              <span class="gating-message" id="focusGatingMessage">Log in to unlock more wisdom.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+          <p>FlowState -- Lock in and level up.</p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- ====== PAGE: SIGNUP ====== -->
+    <div class="page hidden" id="page-signup">
+      <div class="auth-page">
+        <div class="auth-card">
+          <h1 class="auth-title">Create your account</h1>
+          <p class="auth-subtitle">No password. This is a demo.</p>
+          <form class="auth-form" id="signupForm" data-testid="form-signup">
+            <div class="form-group">
+              <label for="signupFirstName">First name</label>
+              <input type="text" id="signupFirstName" required data-testid="input-signup-firstname" />
+            </div>
+            <div class="form-group">
+              <label for="signupLastName">Last name</label>
+              <input type="text" id="signupLastName" required data-testid="input-signup-lastname" />
+            </div>
+            <div class="form-group">
+              <label for="signupEmail">Email</label>
+              <input type="email" id="signupEmail" required data-testid="input-signup-email" />
+            </div>
+            <button type="submit" class="auth-submit-btn" data-testid="button-signup-submit">Create account</button>
+          </form>
+          <p class="auth-footer">Already have an account? <a href="#/login">Log in</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: LOGIN ====== -->
+    <div class="page hidden" id="page-login">
+      <div class="auth-page">
+        <div class="auth-card">
+          <h1 class="auth-title">Welcome back</h1>
+          <p class="auth-subtitle">Enter your email to continue.</p>
+          <form class="auth-form" id="loginForm" data-testid="form-login">
+            <div class="form-group">
+              <label for="loginEmail">Email</label>
+              <input type="email" id="loginEmail" required data-testid="input-login-email" />
+            </div>
+            <button type="submit" class="auth-submit-btn" data-testid="button-login-submit">Log in</button>
+          </form>
+          <p class="auth-footer">New here? <a href="#/signup">Create an account</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: PRICING ====== -->
+    <div class="page hidden" id="page-pricing">
+      <div class="pricing-page">
+        <h1 class="pricing-title">Choose your focus level</h1>
+        <p class="pricing-subtitle">All prices are completely made up. This is a demo.</p>
+        
+        <div class="pricing-grid">
+          <!-- Free Tier -->
+          <div class="pricing-card" data-testid="card-pricing-free">
+            <div class="pricing-tier">Free</div>
+            <div class="pricing-amount">$0</div>
+            <div class="pricing-period">forever</div>
+            <ul class="pricing-features">
+              <li>Pomodoro timer</li>
+              <li>Basic music mode</li>
+              <li>Day 1 habit tracking</li>
+              <li>3 quotes from the focus gods</li>
+            </ul>
+            <button class="pricing-btn" id="pricingFreeBtn" data-testid="button-pricing-free">Current plan</button>
+          </div>
+
+          <!-- Monthly Tier -->
+          <div class="pricing-card featured" data-testid="card-pricing-monthly">
+            <div class="pricing-badge">Most Popular</div>
+            <div class="pricing-tier">Monthly</div>
+            <div class="pricing-amount">$20,000,000</div>
+            <div class="pricing-period">per month</div>
+            <ul class="pricing-features">
+              <li>Everything in Free</li>
+              <li>Full 31-day habit tracker</li>
+              <li>Peak times analytics</li>
+              <li>All focus wisdom unlocked</li>
+              <li>Newsletter access</li>
+            </ul>
+            <button class="pricing-btn primary" id="pricingMonthlyBtn" data-testid="button-pricing-monthly">Upgrade to Monthly</button>
+          </div>
+
+          <!-- Yearly Tier -->
+          <div class="pricing-card" data-testid="card-pricing-yearly">
+            <div class="pricing-tier">Yearly</div>
+            <div class="pricing-amount">$240,000,000</div>
+            <div class="pricing-period">per year</div>
+            <ul class="pricing-features">
+              <li>Everything in Monthly</li>
+              <li>12-month habit view</li>
+              <li>Priority vibes</li>
+              <li>Early access to new features</li>
+              <li>Eternal bragging rights</li>
+            </ul>
+            <button class="pricing-btn" id="pricingYearlyBtn" data-testid="button-pricing-yearly">Upgrade to Yearly</button>
           </div>
         </div>
 
-        <!-- Distraction counter (shown during session) -->
-        <div class="distraction-counter" id="distractionCounter">
-          <span class="distraction-label">Distractions:</span>
-          <span class="distraction-count" id="distractionCount" data-testid="text-distraction-count">0</span>
-        </div>
+        <p class="pricing-disclaimer">Seriously though, this is a demo. No actual money involved.</p>
       </div>
-    </section>
+    </div>
 
     <!-- Countdown overlay -->
     <div class="countdown-overlay" id="countdownOverlay">
@@ -234,141 +484,6 @@
       <label for="intensitySlider">Intensity</label>
       <input type="range" id="intensitySlider" min="0" max="100" value="50" data-testid="slider-intensity" />
     </div>
-
-    <!-- Below the fold content -->
-    <main class="main-content">
-      <!-- Habit Tracker Section (First) -->
-      <section class="section habit-section" id="habitSection">
-        <div class="section-header">
-          <h2 class="section-title">Habit Tracker</h2>
-          <button class="reset-btn" id="resetHabitBtn" data-testid="button-reset-habit">Reset month</button>
-        </div>
-        <p class="section-subtitle">31 days of focus. Each session marks your streak.</p>
-        <div class="habit-grid-wrapper">
-          <div class="habit-grid" id="habitGrid" data-testid="grid-habit"></div>
-          <!-- Habit gating overlay -->
-          <div class="gating-overlay habit-overlay" id="habitOverlay">
-            <span class="lock-icon">L</span>
-            <span class="gating-message" id="habitGatingMessage">Log in to unlock your streak.</span>
-          </div>
-        </div>
-        <div class="habit-stats">
-          <div class="stat-item">
-            <span class="stat-value" id="totalSessions" data-testid="text-total-sessions">0</span>
-            <span class="stat-label">Total sessions</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-value" id="currentStreak" data-testid="text-current-streak">0</span>
-            <span class="stat-label">Day streak</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-value" id="totalMinutes" data-testid="text-total-minutes">0</span>
-            <span class="stat-label">Minutes focused</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Testimonials Section -->
-      <section class="section testimonials-section" id="testimonialsSection">
-        <h2 class="section-title">What users say</h2>
-        <div class="testimonials-grid">
-          <div class="testimonial-card" data-testid="card-testimonial-1">
-            <p class="testimonial-text">"Finally finished my thesis using this. The timer kept me honest."</p>
-            <span class="testimonial-author">— Alex, grad student</span>
-          </div>
-          <div class="testimonial-card" data-testid="card-testimonial-2">
-            <p class="testimonial-text">"Love the boombox aesthetic. Makes study sessions feel less boring."</p>
-            <span class="testimonial-author">— Jordan, design student</span>
-          </div>
-          <div class="testimonial-card" data-testid="card-testimonial-3">
-            <p class="testimonial-text">"My screen time dropped by 40% in the first week. Actually wild."</p>
-            <span class="testimonial-author">— Sam, software engineer</span>
-          </div>
-          <div class="testimonial-card" data-testid="card-testimonial-4">
-            <p class="testimonial-text">"Simple, clean, and it works. No overcomplicated features."</p>
-            <span class="testimonial-author">— Casey, freelancer</span>
-          </div>
-          <div class="testimonial-card" data-testid="card-testimonial-5">
-            <p class="testimonial-text">"The distraction tracker was a wake-up call. Now I actually focus."</p>
-            <span class="testimonial-author">— Riley, content creator</span>
-          </div>
-          <div class="testimonial-card" data-testid="card-testimonial-6">
-            <p class="testimonial-text">"Been using it for a month. My habit streak is at 23 days."</p>
-            <span class="testimonial-author">— Morgan, remote worker</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Peak Times Section -->
-      <section class="section analytics-section" id="analyticsSection">
-        <h2 class="section-title">Peak Times</h2>
-        <div class="analytics-content-wrapper">
-          <div class="insights-cards" id="insightsCards">
-            <div class="insight-card" data-testid="card-insight-peak">
-              <span class="insight-label">You lock in most at</span>
-              <span class="insight-value" id="peakHour">—</span>
-            </div>
-            <div class="insight-card" data-testid="card-insight-clean">
-              <span class="insight-label">Cleanest focus window</span>
-              <span class="insight-value" id="cleanestHour">—</span>
-            </div>
-            <div class="insight-card" data-testid="card-insight-distracted">
-              <span class="insight-label">Most distracted hour</span>
-              <span class="insight-value" id="distractedHour">—</span>
-            </div>
-          </div>
-          <div class="charts-container">
-            <div class="chart-wrapper">
-              <h3 class="chart-title">Sessions by hour</h3>
-              <div class="bar-chart" id="sessionsChart" data-testid="chart-sessions"></div>
-            </div>
-            <div class="chart-wrapper">
-              <h3 class="chart-title">Avg distractions by hour</h3>
-              <div class="bar-chart" id="distractionsChart" data-testid="chart-distractions"></div>
-            </div>
-          </div>
-          <!-- Peak Times gating overlay -->
-          <div class="gating-overlay analytics-overlay" id="analyticsOverlay">
-            <span class="lock-icon">L</span>
-            <span class="gating-message" id="analyticsGatingMessage">Locked. Log in to see your peak focus windows.</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Contact Section -->
-      <section class="section contact-section" id="contactSection">
-        <h2 class="section-title">Get in touch</h2>
-        <p class="section-subtitle">Questions, feedback, or just want to say hi?</p>
-        <form class="contact-form" id="contactForm" data-testid="form-contact">
-          <input type="email" id="contactEmail" placeholder="your@email.com" required data-testid="input-contact-email" />
-          <textarea id="contactMessage" placeholder="What's on your mind?" rows="4" required data-testid="textarea-contact-message"></textarea>
-          <button type="submit" class="submit-btn" data-testid="button-contact-submit">Send it</button>
-        </form>
-        <div class="contact-success" id="contactSuccess">
-          Message drafted! We'll get back to you soon.
-        </div>
-      </section>
-
-      <!-- What the Focus Says Section (Last) -->
-      <section class="section focus-says-section" id="focusSaysSection">
-        <h2 class="section-title">What the Focus Says</h2>
-        <p class="section-subtitle">Wisdom from the grind. Refresh for a new vibe.</p>
-        <div class="focus-says-content">
-          <div class="focus-quotes-feed" id="focusQuotesFeed"></div>
-          <button class="shuffle-btn" id="shuffleBtn" data-testid="button-shuffle">Shuffle</button>
-          <!-- Focus Says gating overlay -->
-          <div class="gating-overlay focus-says-overlay" id="focusSaysOverlay">
-            <span class="lock-icon">L</span>
-            <span class="gating-message">Log in to unlock more wisdom.</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Footer -->
-      <footer class="footer">
-        <p>FlowState — Lock in and level up.</p>
-      </footer>
-    </main>
   </div>
 
   <script src="/src/script.js"></script>

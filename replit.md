@@ -6,36 +6,51 @@ FlowState is a web-based Pomodoro focus app themed as a modern boombox with a la
 ## Tech Stack
 - **Frontend**: Vanilla HTML, CSS, JavaScript only
 - **Storage**: localStorage for persistence
+- **Routing**: Hash-based client-side routing
 - **No frameworks or build tools required** (served via Vite in dev mode)
 
 ## Current Features
 
-### Boombox V3 UI
+### Multi-Page Routing
+- Hash-based routing: #/home, #/signup, #/login, #/pricing
+- Page containers that show/hide based on route
+- Navigation in header updates based on current route
+
+### Boombox V3 UI (Compact)
 - Antenna on top-right (angled 15 degrees)
 - Thinner metal bar handle with side mount points
 - Top control strip with PLAY/STOP/REC buttons
-- Layered chassis (outer body + inner faceplate)
-- Realistic speakers with outer ring, dot-pattern grille texture, and center cap
-- Cassette deck with animated door, timer display, and "now playing" label
+- Compact layout with reduced spacing
+- Smaller speakers (110px) and tighter center panel
+- Cassette deck with timer display and "now playing" label
 - Control row with VOL/TONE knobs and Pause/Give Up buttons
-- Hardware details: screws, vents, feet
-- Wider proportions for better visual balance
 
 ### Sticky Header Navigation
-- FlowState logo with gradient text
-- Center navigation links (Home, Habit Tracker, Peak Times, What the Focus Says)
-- Auth buttons: Sign up, Log in, Upgrade, Log out
+- FlowState logo linking to home
+- Center navigation: Home, Pricing
+- Auth buttons: Sign up, Log in, Account, Log out, Upgrade
 - Mobile hamburger menu with dropdown navigation
 
-### Simulated Auth System
-- localStorage-based authentication (isLoggedIn, isPaid states)
-- Login/Logout/Signup/Upgrade button handlers
-- Persistent auth state across page refreshes
+### Auth System (localStorage)
+- User object stored in localStorage.user (JSON)
+- isLoggedIn flag for auth state
+- plan field: "free" | "monthly" | "yearly"
+- Sign up creates user with firstName, lastName, email
+- Log in matches email or creates lightweight user
+- Log out clears isLoggedIn but keeps user/plan
 
-### Feature Gating
-- **Habit Tracker**: Day 1 only if not logged in, Days 1-7 if logged in but not paid, full 31 days if paid
-- **Peak Times**: Fully locked unless logged in AND paid
-- **What the Focus Says**: Shows 3 quotes if not logged in, 6 if logged in
+### Pricing Page
+- Three tiers: Free ($0), Monthly ($20,000,000), Yearly ($240,000,000)
+- Dynamic button states based on current plan
+- "Log in to upgrade" for non-authenticated users
+- Premium styling with feature lists
+
+### Feature Gating (by plan)
+- **Pomodoro Timer**: Available to everyone
+- **Habit Tracker**: Day 1 only (logged out/free), full 31 days (paid)
+- **Peak Times**: Locked unless logged in AND paid
+- **What the Focus Says**: 3 quotes (logged out), 5 quotes (free), 10 quotes (paid)
+- **Newsletter**: Only visible for paid plans
 
 ### Timer System
 - Preset buttons: 25, 45, 55 minutes + custom input
@@ -78,20 +93,14 @@ FlowState is a web-based Pomodoro focus app themed as a modern boombox with a la
 
 ### Landing Page Sections (Order)
 1. Habit Tracker
-2. Testimonials (6 cards with realistic user reviews)
+2. Testimonials (6 realistic user reviews)
 3. Peak Times analytics
-4. Contact form (fake submit)
-5. What the Focus Says (last)
-
-### What the Focus Says Section
-- Quote feed with shuffle button
-- Displays 3 quotes (logged out) or 6 quotes (logged in)
-- Gating overlay for logged-out users
-- Shuffle button to randomize quotes
+4. Newsletter (paid users only)
+5. Contact form
+6. What the Focus Says
 
 ### Motivational Messages
 - 40 original lines with unhinged, funny Gen Z humor
-- Examples: "Your ancestors survived plagues for you to alt-tab to Reddit?"
 - Glassy pill card appearance during sessions
 - Shows every 4-6 minutes during active session
 - Fade in/out animation
@@ -99,25 +108,24 @@ FlowState is a web-based Pomodoro focus app themed as a modern boombox with a la
 ## File Structure
 ```
 client/
-  index.html        - Main HTML structure
+  index.html        - Main HTML with page containers for routing
   src/
-    index.css       - All styles (blob background, boombox, sections, gating)
-    script.js       - Timer logic, storage, analytics, auth, gating, UI interactions
+    index.css       - All styles (blob background, boombox, pages, gating)
+    script.js       - Routing, auth, timer, storage, analytics, gating
 ```
 
 ## Recent Changes (Dec 2024)
-- Upgraded to Boombox V3 with antenna, thinner handle, control strip, better speakers
-- Added sticky header with logo, nav links, auth buttons, mobile hamburger menu
-- Implemented simulated auth system with localStorage
-- Added feature gating for Habit Tracker, Peak Times, What the Focus Says
-- Created "What the Focus Says" section with shuffle functionality
-- Reordered sections: Habit Tracker, Testimonials, Peak Times, Contact, What the Focus Says
-- Updated 40 motivational messages to unhinged Gen Z humor
-- Added gating overlays with blur backdrop and lock icons
+- Added hash-based client-side routing with 4 pages
+- Created Sign Up and Log In pages with localStorage auth
+- Created Pricing page with 3 tiers ($0, $20M, $240M)
+- Updated header nav with routing and dynamic auth buttons
+- Changed gating from isPaid boolean to plan-based (free/monthly/yearly)
+- Tightened boombox layout (smaller speakers, reduced padding, compact center)
+- Added Newsletter section for paid users
 
 ## User Preferences
 - No emoji in UI or test data
-- Motivational quotes should be funny/unhinged Gen Z humor (not testimonials)
+- Motivational quotes should be funny/unhinged Gen Z humor
 - Testimonials should be realistic user reviews
 - Prefer localStorage over external databases
 - Responsive design priority

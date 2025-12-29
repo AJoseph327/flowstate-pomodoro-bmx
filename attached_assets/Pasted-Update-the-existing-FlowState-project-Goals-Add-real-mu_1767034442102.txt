@@ -1,0 +1,242 @@
+Update the existing FlowState project.
+
+Goals:
+
+Add real multi-page navigation (Home, Sign up, Log in, Pricing).
+
+Add a fake pricing page with three tiers: Free, Monthly, Yearly.
+
+Add Sign up and Log in pages (simple forms, localStorage only).
+
+Tighten the boombox layout: shrink the boombox slightly and remove dead space under the timer. Pull controls upward so it reads as a compact boombox, not a huge stereo.
+
+Update gating logic so it is driven by “isLoggedIn” and “plan”.
+
+Tech constraints:
+
+HTML, CSS, JS only
+
+No backend
+
+Use localStorage for user + auth + plan
+
+Keep a clean structure and navigation
+
+Responsive desktop and mobile
+
+PART 1: ROUTING / PAGES (no framework)
+
+Implement simple client-side routing (hash routing is fine) with these pages:
+
+Routes:
+
+#/home (default)
+
+#/signup
+
+#/login
+
+#/pricing
+
+Header nav:
+
+Left: FlowState logo
+
+Center: Home, Pricing
+
+Right: Log in, Sign up, Upgrade (Upgrade goes to Pricing)
+
+If logged in: show “Account” and “Log out”
+
+Keep sticky header and mobile hamburger menu
+
+PART 2: SIGN UP PAGE (fake)
+
+Create a clean Sign up page:
+
+Fields: First name, Last name, Email
+
+Button: “Create account”
+
+On submit:
+
+save user object in localStorage.user (json)
+
+set localStorage.isLoggedIn = "true"
+
+set localStorage.plan = "free"
+
+redirect to #/home
+
+Add small microcopy:
+“No password. This is a demo.”
+
+PART 3: LOG IN PAGE (fake)
+
+Create a clean Log in page:
+
+Field: Email only
+
+Button: “Log in”
+
+On submit:
+
+if localStorage.user exists and email matches, log in
+
+else create a lightweight user with that email, log in anyway
+
+set isLoggedIn true
+
+if no plan exists, default plan to free
+
+redirect to #/home
+
+Log out:
+
+sets isLoggedIn false
+
+keeps user saved
+
+keeps plan saved (optional)
+
+redirect to #/home
+
+PART 4: PRICING PAGE (fake, but polished)
+
+Create a Pricing page with 3 tier cards. Make it look premium and funny.
+
+Tier 1: Free tier
+
+Price: $0
+
+Includes:
+
+Pomodoro timer only
+
+Basic music mode
+
+Button:
+
+If current plan is free: “Current plan”
+
+Else: “Switch to Free”
+
+Tier 2: Monthly tier
+
+Price: $20,000,000 per month (exactly)
+
+Includes:
+
+Pomodoro timer
+
+Habit tracker (full month)
+
+Peak times analytics
+
+Full “What the Focus Says” quotes
+
+Newsletter access (fake)
+
+Button:
+
+If not logged in: “Log in to upgrade” -> go to #/login
+
+If logged in: “Upgrade to Monthly” sets plan to "monthly"
+
+Tier 3: Yearly tier
+
+Price: $240,000,000 per year
+
+Includes:
+
+Everything in Monthly
+
+12 month view for habit tracker (fake or placeholder)
+
+“Priority vibes” (funny placeholder benefit)
+
+Button logic similar to Monthly, sets plan to "yearly"
+
+Important:
+
+This pricing is intentionally fake. Do not add real checkout, payment fields, or Stripe.
+
+Store plan in:
+
+localStorage.plan = "free" | "monthly" | "yearly"
+
+PART 5: UPDATE GATING RULES BASED ON PLAN
+
+Home page features:
+
+Pomodoro timer: available to everyone (even logged out)
+
+Habit tracker:
+
+Logged out: show only Day 1 and lock overlay
+
+Logged in + plan free: show only Day 1 and lock overlay
+
+Logged in + plan monthly or yearly: show all 31 days unlocked
+
+Peak times:
+
+Logged out: locked overlay “Log in to see Peak Times”
+
+Logged in + plan free: locked overlay “Upgrade to unlock Peak Times”
+
+Logged in + plan monthly or yearly: unlocked
+
+What the Focus Says:
+
+Logged out: show 3 lines and lock the rest
+
+Logged in + plan free: show 5 lines and lock the rest
+
+Logged in + plan monthly or yearly: full access
+
+Newsletter access:
+
+Only show newsletter signup card if plan monthly or yearly
+
+It is fake, just collects email and shows “You’re in.”
+
+PART 6: BOOMBOX TIGHTEN PASS (IMPORTANT)
+
+Current issue: boombox has dead space under the timer and feels oversized.
+
+Fix:
+
+Reduce overall boombox height slightly
+
+Compress vertical spacing inside boombox:
+
+Move the cassette window up
+
+Move preset buttons closer to the cassette window
+
+Move the main “Lock in” button closer to presets
+
+Remove extra padding/margins below the timer area
+
+Make the silhouette feel compact and iconic, like a real boombox:
+
+Wider than tall
+
+Controls feel near the top
+
+Cassette window feels centered, not floating
+
+Keep the speakers and hardware details. Just tighten layout.
+
+DELIVERABLES
+
+index.html, styles.css, script.js updated
+
+Routing works
+
+Pages look polished
+
+Plan logic works
+
+Boombox looks tighter and more boombox-like
