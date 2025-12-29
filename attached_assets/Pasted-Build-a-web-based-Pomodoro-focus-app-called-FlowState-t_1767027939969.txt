@@ -1,0 +1,103 @@
+Build a web-based Pomodoro focus app called “FlowState” themed as a modern boombox, with a lava-lamp blob background.
+
+Tech:
+
+HTML, CSS, JavaScript only
+
+Use CSS variables for theme
+
+Use requestAnimationFrame for smooth animation
+
+Responsive for desktop and mobile
+
+Visual style:
+
+Full screen animated blob background, slow, organic, lava lamp style
+
+Colors: deep purple base with gradients of magenta, orange, red, hints of blue
+
+Add a soft vignette overlay so UI is readable
+
+Boombox UI:
+
+Center a boombox that is opaque and premium, not transparent
+
+Dark body, subtle highlights, soft shadows, rounded corners
+
+Two speakers left and right with depth rings
+
+Center cassette window area where timer text is displayed
+
+Timer:
+
+Timer displayed inside cassette window
+
+Preset buttons: 25, 45, 55, plus optional custom minutes input
+
+Main CTA button labeled “Lock in”
+
+Cassette close animation:
+
+When user presses “Lock in”, animate a cassette door closing over the cassette window
+
+After it closes, show a countdown overlay: “3”, “2”, “1”, “lock in”
+
+Then start the timer
+
+Music prompt (MVP):
+
+After countdown finishes, show a small modal asking “Pick your soundtrack”
+
+Buttons: Spotify, Apple Music, and “Silence mode”
+
+For now, buttons open Spotify or Apple Music in a new tab via links
+
+Add a tiny input for “Now playing” that user can type manually
+
+Display “Now playing” text inside the cassette label area like a tape label
+
+Music notes emitter:
+
+When music mode is active, emit colorful music notes from both speaker centers
+
+Notes should be clearly visible
+
+Use multiple note glyphs or simple SVG shapes
+
+Notes float upward with slight drift, slowly fade out
+
+Emission rate can be constant or controlled by a slider called “Intensity”
+
+Speakers should softly glow or pulse while notes emit
+
+Motivation messages (replace speech bubbles):
+
+Do not use cartoon speech bubbles
+
+Use a small glassy pill card (rounded rectangle) with blur and dark translucent background
+
+Show a short message every 4 to 6 minutes during active session
+
+Message fades in, stays 2 seconds, fades out
+
+Generate a list of 40 original lines with these tones:
+
+disciplined and intense
+
+calm and present
+
+witty Gen Z but not cringe
+
+Copywriting:
+
+Keep text short and confident
+
+Avoid corny motivational poster vibes
+
+Deliverables:
+
+Provide full working code with separate files: index.html, styles.css, script.js
+
+Comment key animation logic
+
+Ensure timer stays accurate even if tab loses focus
