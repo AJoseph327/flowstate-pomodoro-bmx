@@ -115,8 +115,190 @@ const contactSuccess = document.getElementById('contactSuccess');
 const STORAGE_KEYS = {
   HABIT_DATA: 'flowstate_habit_data',
   SESSIONS: 'flowstate_sessions',
-  MONTH: 'flowstate_current_month'
+  MONTH: 'flowstate_current_month',
+  IS_LOGGED_IN: 'isLoggedIn',
+  IS_PAID: 'isPaid'
 };
+
+// ====== AUTH STATE ======
+function isLoggedIn() {
+  return localStorage.getItem(STORAGE_KEYS.IS_LOGGED_IN) === 'true';
+}
+
+function isPaid() {
+  return localStorage.getItem(STORAGE_KEYS.IS_PAID) === 'true';
+}
+
+function setLoggedIn(value) {
+  localStorage.setItem(STORAGE_KEYS.IS_LOGGED_IN, value ? 'true' : 'false');
+  updateAuthUI();
+  updateGating();
+}
+
+function setPaid(value) {
+  localStorage.setItem(STORAGE_KEYS.IS_PAID, value ? 'true' : 'false');
+  updateAuthUI();
+  updateGating();
+}
+
+// ====== AUTH UI ======
+const loginBtn = document.getElementById('loginBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const signupBtn = document.getElementById('signupBtn');
+const upgradeBtn = document.getElementById('upgradeBtn');
+const mobileLoginBtn = document.getElementById('mobileLoginBtn');
+const mobileLogoutBtn = document.getElementById('mobileLogoutBtn');
+const mobileSignupBtn = document.getElementById('mobileSignupBtn');
+const mobileUpgradeBtn = document.getElementById('mobileUpgradeBtn');
+const hamburgerBtn = document.getElementById('hamburgerBtn');
+const mobileMenu = document.getElementById('mobileMenu');
+
+// Gating elements
+const habitOverlay = document.getElementById('habitOverlay');
+const habitGatingMessage = document.getElementById('habitGatingMessage');
+const analyticsOverlay = document.getElementById('analyticsOverlay');
+const analyticsGatingMessage = document.getElementById('analyticsGatingMessage');
+const focusSaysOverlay = document.getElementById('focusSaysOverlay');
+const focusQuotesFeed = document.getElementById('focusQuotesFeed');
+const shuffleBtn = document.getElementById('shuffleBtn');
+
+function updateAuthUI() {
+  const loggedIn = isLoggedIn();
+  const paid = isPaid();
+  
+  // Desktop buttons
+  if (loginBtn) loginBtn.classList.toggle('hidden', loggedIn);
+  if (signupBtn) signupBtn.classList.toggle('hidden', loggedIn);
+  if (logoutBtn) logoutBtn.classList.toggle('hidden', !loggedIn);
+  if (upgradeBtn) upgradeBtn.classList.toggle('hidden', paid);
+  
+  // Mobile buttons
+  if (mobileLoginBtn) mobileLoginBtn.classList.toggle('hidden', loggedIn);
+  if (mobileSignupBtn) mobileSignupBtn.classList.toggle('hidden', loggedIn);
+  if (mobileLogoutBtn) mobileLogoutBtn.classList.toggle('hidden', !loggedIn);
+  if (mobileUpgradeBtn) mobileUpgradeBtn.classList.toggle('hidden', paid);
+}
+
+function handleLogin() {
+  setLoggedIn(true);
+  closeMobileMenu();
+}
+
+function handleLogout() {
+  setLoggedIn(false);
+  setPaid(false);
+  closeMobileMenu();
+}
+
+function handleSignup() {
+  setLoggedIn(true);
+  closeMobileMenu();
+}
+
+function handleUpgrade() {
+  if (!isLoggedIn()) {
+    alert('Please log in first to upgrade.');
+    return;
+  }
+  setPaid(true);
+  closeMobileMenu();
+}
+
+// Auth button event listeners
+if (loginBtn) loginBtn.addEventListener('click', handleLogin);
+if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+if (signupBtn) signupBtn.addEventListener('click', handleSignup);
+if (upgradeBtn) upgradeBtn.addEventListener('click', handleUpgrade);
+if (mobileLoginBtn) mobileLoginBtn.addEventListener('click', handleLogin);
+if (mobileLogoutBtn) mobileLogoutBtn.addEventListener('click', handleLogout);
+if (mobileSignupBtn) mobileSignupBtn.addEventListener('click', handleSignup);
+if (mobileUpgradeBtn) mobileUpgradeBtn.addEventListener('click', handleUpgrade);
+
+// ====== HAMBURGER MENU ======
+function closeMobileMenu() {
+  if (hamburgerBtn) hamburgerBtn.classList.remove('open');
+  if (mobileMenu) mobileMenu.classList.remove('open');
+}
+
+if (hamburgerBtn) {
+  hamburgerBtn.addEventListener('click', () => {
+    hamburgerBtn.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+}
+
+// Close mobile menu when clicking nav links
+document.querySelectorAll('.mobile-nav-link').forEach(link => {
+  link.addEventListener('click', closeMobileMenu);
+});
+
+// ====== GATING LOGIC ======
+function updateGating() {
+  const loggedIn = isLoggedIn();
+  const paid = isPaid();
+  
+  // Habit Tracker gating - overlay only when not logged in
+  // When logged in but not paid, days 8-31 are locked but visible
+  if (habitOverlay) {
+    if (!loggedIn) {
+      habitOverlay.classList.add('active');
+      habitGatingMessage.textContent = 'Log in to unlock your streak.';
+    } else {
+      // When logged in (paid or not), hide overlay - locked days handled by CSS
+      habitOverlay.classList.remove('active');
+    }
+  }
+  
+  // Peak Times gating - fully locked unless logged in AND paid
+  if (analyticsOverlay) {
+    if (!loggedIn) {
+      analyticsOverlay.classList.add('active');
+      analyticsGatingMessage.textContent = 'Locked. Log in to see your peak focus windows.';
+    } else if (!paid) {
+      analyticsOverlay.classList.add('active');
+      analyticsGatingMessage.textContent = 'Upgrade to unlock Peak Times.';
+    } else {
+      analyticsOverlay.classList.remove('active');
+    }
+  }
+  
+  // What the Focus Says gating - overlay only when not logged in
+  if (focusSaysOverlay) {
+    if (!loggedIn) {
+      focusSaysOverlay.classList.add('active');
+    } else {
+      focusSaysOverlay.classList.remove('active');
+    }
+  }
+  
+  // Render habit grid with gating
+  renderHabitGrid();
+  renderFocusQuotes();
+}
+
+// ====== WHAT THE FOCUS SAYS ======
+function renderFocusQuotes() {
+  if (!focusQuotesFeed) return;
+  
+  focusQuotesFeed.innerHTML = '';
+  const loggedIn = isLoggedIn();
+  const quotesToShow = loggedIn ? 6 : 3;
+  
+  // Shuffle and pick quotes
+  const shuffled = [...motivationalMessages].sort(() => Math.random() - 0.5);
+  const selected = shuffled.slice(0, quotesToShow);
+  
+  selected.forEach(quote => {
+    const card = document.createElement('div');
+    card.className = 'focus-quote-card';
+    card.innerHTML = `<p class="focus-quote-text">${quote}</p>`;
+    focusQuotesFeed.appendChild(card);
+  });
+}
+
+if (shuffleBtn) {
+  shuffleBtn.addEventListener('click', renderFocusQuotes);
+}
 
 // ====== PRESET BUTTON SELECTION ======
 presetBtns.forEach(btn => {
@@ -532,17 +714,34 @@ function markTodayComplete() {
 }
 
 function renderHabitGrid() {
+  if (!habitGrid) return;
+  
   habitGrid.innerHTML = '';
   const habitData = getHabitData();
   const today = new Date().getDate();
+  const loggedIn = isLoggedIn();
+  const paid = isPaid();
+  
+  // Determine visible days based on auth state
+  let visibleDays = 31;
+  if (!loggedIn) {
+    visibleDays = 1;
+  } else if (!paid) {
+    visibleDays = 7;
+  }
   
   for (let day = 1; day <= 31; day++) {
     const dayEl = document.createElement('div');
     dayEl.className = 'habit-day';
     dayEl.textContent = day;
     
+    // Apply locked state for days beyond visible limit
+    if (day > visibleDays) {
+      dayEl.classList.add('locked');
+    }
+    
     const count = habitData[day] || 0;
-    if (count > 0) {
+    if (count > 0 && day <= visibleDays) {
       dayEl.classList.add('completed');
       if (count >= 3) {
         dayEl.classList.add('intensity-3');
@@ -558,7 +757,7 @@ function renderHabitGrid() {
       }
     }
     
-    if (day === today) {
+    if (day === today && day <= visibleDays) {
       dayEl.style.border = '2px solid rgba(255, 140, 0, 0.6)';
     }
     
@@ -791,17 +990,24 @@ contactForm.addEventListener('submit', (e) => {
 // ====== INITIALIZE ======
 function init() {
   timerState.selectedMinutes = 25;
-  presetBtns[0].classList.add('selected');
-  timerDisplay.textContent = '25:00';
+  if (presetBtns[0]) presetBtns[0].classList.add('selected');
+  if (timerDisplay) timerDisplay.textContent = '25:00';
   
   // Inject blob gradients
   injectBlobGradients();
+  
+  // Initialize auth UI and gating
+  updateAuthUI();
+  updateGating();
   
   // Render habit grid
   renderHabitGrid();
   
   // Update analytics
   updateAnalytics();
+  
+  // Render focus quotes
+  renderFocusQuotes();
 }
 
 function injectBlobGradients() {
