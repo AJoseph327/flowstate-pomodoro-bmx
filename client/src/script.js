@@ -10,8 +10,7 @@ const motivationalMessages = [
   "Your future self is watching.",
   "Beast mode activated.",
   "This is what winners do.",
-  "No shortcuts, only shortcuts don't work.",
-  
+  "No shortcuts. Only shortcuts don't work.",
   // Calm & Present
   "Breathe. You've got this.",
   "One moment at a time.",
@@ -23,7 +22,6 @@ const motivationalMessages = [
   "Just you and the work.",
   "Stillness breeds clarity.",
   "You are enough.",
-  
   // Witty Gen Z (but not cringe)
   "No cap, you're in the zone.",
   "This is main character energy.",
@@ -35,7 +33,6 @@ const motivationalMessages = [
   "It's giving productivity.",
   "Slay this session.",
   "Ate and left no crumbs.",
-  
   // Mixed / Balanced
   "Progress over perfection.",
   "Keep the momentum.",
@@ -52,44 +49,74 @@ const motivationalMessages = [
 // ====== MUSIC NOTES CHARACTERS ======
 const noteCharacters = ['♪', '♫', '♬', '♭', '♮'];
 const noteColors = [
-  'rgba(255, 20, 147, 0.8)',    // Deep pink
-  'rgba(255, 140, 0, 0.8)',     // Orange
-  'rgba(200, 100, 255, 0.8)',   // Purple
-  'rgba(255, 69, 0, 0.8)',      // Red-orange
-  'rgba(255, 105, 180, 0.8)',   // Hot pink
+  'rgba(255, 20, 147, 0.9)',
+  'rgba(255, 140, 0, 0.9)',
+  'rgba(200, 100, 255, 0.9)',
+  'rgba(255, 69, 0, 0.9)',
+  'rgba(255, 105, 180, 0.9)',
 ];
 
-// ====== TIMER STATE ======
+// ====== STATE ======
 let timerState = {
   isRunning: false,
+  isPaused: false,
   selectedMinutes: null,
   startTime: null,
   endTime: null,
-  paused: false,
   pausedTime: null,
+  pausedRemaining: null,
   musicActive: false,
   nowPlaying: '',
+  platform: '',
+  distractionCount: 0,
+  returnCount: 0,
 };
+
+let currentSession = null;
 
 // ====== DOM ELEMENTS ======
 const timerDisplay = document.getElementById('timerDisplay');
 const sessionSetup = document.getElementById('sessionSetup');
 const lockInBtn = document.getElementById('lockInBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const giveupBtn = document.getElementById('giveupBtn');
 const countdownOverlay = document.getElementById('countdownOverlay');
 const countdownNumber = document.getElementById('countdownNumber');
 const musicModal = document.getElementById('musicModal');
-const musicNoteSlider = document.getElementById('intensitySlider');
+const intensitySlider = document.getElementById('intensitySlider');
 const intensityControl = document.getElementById('intensityControl');
 const notesContainer = document.getElementById('notesContainer');
 const motivationalPill = document.getElementById('motivationalPill');
 const motivationalText = document.getElementById('motivationalText');
 const nowPlayingLabel = document.getElementById('nowPlayingLabel');
+const platformBadge = document.getElementById('platformBadge');
 const nowPlayingInput = document.getElementById('nowPlayingInput');
 const silenceBtn = document.getElementById('silenceBtn');
-const cassetteDoor = document.querySelector('.cassette-door');
+const cassetteDoor = document.getElementById('cassetteDoor');
 const presetBtns = document.querySelectorAll('.preset-btn');
 const customMinutesInput = document.getElementById('customMinutes');
 const speakers = document.querySelectorAll('.speaker');
+const distractionCounter = document.getElementById('distractionCounter');
+const distractionCountEl = document.getElementById('distractionCount');
+const habitGrid = document.getElementById('habitGrid');
+const resetHabitBtn = document.getElementById('resetHabitBtn');
+const totalSessionsEl = document.getElementById('totalSessions');
+const currentStreakEl = document.getElementById('currentStreak');
+const totalMinutesEl = document.getElementById('totalMinutes');
+const peakHourEl = document.getElementById('peakHour');
+const cleanestHourEl = document.getElementById('cleanestHour');
+const distractedHourEl = document.getElementById('distractedHour');
+const sessionsChart = document.getElementById('sessionsChart');
+const distractionsChart = document.getElementById('distractionsChart');
+const contactForm = document.getElementById('contactForm');
+const contactSuccess = document.getElementById('contactSuccess');
+
+// ====== LOCAL STORAGE KEYS ======
+const STORAGE_KEYS = {
+  HABIT_DATA: 'flowstate_habit_data',
+  SESSIONS: 'flowstate_sessions',
+  MONTH: 'flowstate_current_month'
+};
 
 // ====== PRESET BUTTON SELECTION ======
 presetBtns.forEach(btn => {
@@ -98,6 +125,7 @@ presetBtns.forEach(btn => {
     btn.classList.add('selected');
     timerState.selectedMinutes = parseInt(btn.dataset.minutes);
     customMinutesInput.value = '';
+    updateTimerDisplay();
   });
 });
 
@@ -107,8 +135,7 @@ customMinutesInput.addEventListener('input', (e) => {
   if (value && value > 0 && value <= 180) {
     presetBtns.forEach(b => b.classList.remove('selected'));
     timerState.selectedMinutes = value;
-  } else {
-    timerState.selectedMinutes = null;
+    updateTimerDisplay();
   }
 });
 
@@ -119,98 +146,112 @@ lockInBtn.addEventListener('click', () => {
   }
 });
 
-// ====== START COUNTDOWN (3, 2, 1, lock in) ======
+// ====== PAUSE BUTTON ======
+pauseBtn.addEventListener('click', () => {
+  if (timerState.isRunning && !timerState.isPaused) {
+    pauseTimer();
+  } else if (timerState.isPaused) {
+    resumeTimer();
+  }
+});
+
+// ====== GIVE UP BUTTON ======
+giveupBtn.addEventListener('click', () => {
+  if (timerState.isRunning || timerState.isPaused) {
+    if (confirm("Are you sure you want to fold? This session won't be saved.")) {
+      cancelSession();
+    }
+  }
+});
+
+// ====== START COUNTDOWN ======
 async function startCountdown() {
   sessionSetup.style.opacity = '0';
   sessionSetup.style.pointerEvents = 'none';
   countdownOverlay.classList.add('active');
   
-  for (let i = 3; i > 0; i--) {
-    countdownNumber.textContent = i;
-    await new Promise(resolve => setTimeout(resolve, 1000));
+  const countdownSequence = ['3', '2', '1', 'LOCK IN'];
+  
+  for (let i = 0; i < countdownSequence.length; i++) {
+    countdownNumber.textContent = countdownSequence[i];
+    countdownNumber.style.animation = 'none';
+    void countdownNumber.offsetWidth;
+    countdownNumber.style.animation = 'countdownPop 0.8s ease-out';
+    await new Promise(resolve => setTimeout(resolve, 800));
   }
   
-  countdownNumber.textContent = 'LOCK IN';
-  await new Promise(resolve => setTimeout(resolve, 800));
-  
   countdownOverlay.classList.remove('active');
-  
-  // Close cassette door
   cassetteDoor.classList.add('closed');
   
-  // Wait for door animation, then start timer and show music modal
-  await new Promise(resolve => setTimeout(resolve, 700));
+  await new Promise(resolve => setTimeout(resolve, 600));
   
+  // Initialize session
   timerState.isRunning = true;
   timerState.startTime = Date.now();
   timerState.endTime = timerState.startTime + (timerState.selectedMinutes * 60 * 1000);
+  timerState.distractionCount = 0;
+  timerState.returnCount = 0;
   
+  currentSession = {
+    startTime: timerState.startTime,
+    endTime: null,
+    durationMinutes: timerState.selectedMinutes,
+    platform: '',
+    distractionCount: 0,
+    completed: false
+  };
+  
+  // Enable control buttons
+  pauseBtn.disabled = false;
+  giveupBtn.disabled = false;
+  
+  // Show distraction counter
+  distractionCounter.classList.add('visible');
+  distractionCountEl.textContent = '0';
+  
+  // Show music modal
   musicModal.classList.add('active');
   
-  // Start animation loop
+  // Start timer loop
   animateTimer();
   
-  // Start motivational message loop (4-6 minutes between messages)
+  // Start motivational messages
   startMotivationalLoop();
 }
 
-// ====== SILENCE MODE ======
-silenceBtn.addEventListener('click', () => {
-  timerState.musicActive = false;
-  timerState.nowPlaying = 'Silence mode';
-  nowPlayingLabel.textContent = 'Silence mode';
-  musicModal.classList.remove('active');
-  speakers.forEach(speaker => speaker.classList.remove('active'));
-  intensityControl.classList.remove('active');
+// ====== PAUSE TIMER ======
+function pauseTimer() {
+  timerState.isPaused = true;
+  timerState.pausedTime = Date.now();
+  timerState.pausedRemaining = timerState.endTime - timerState.pausedTime;
+  pauseBtn.textContent = 'Resume';
   stopNoteEmission();
-});
+}
 
-// ====== SPOTIFY / APPLE MUSIC LINKS ======
-document.querySelectorAll('.spotify-btn, .apple-btn').forEach(btn => {
-  btn.addEventListener('click', (e) => {
-    if (btn.classList.contains('spotify-btn')) {
-      timerState.musicActive = true;
-      timerState.nowPlaying = 'Spotify';
-    } else {
-      timerState.musicActive = true;
-      timerState.nowPlaying = 'Apple Music';
-    }
-    
-    const userInput = nowPlayingInput.value.trim();
-    if (userInput) {
-      timerState.nowPlaying = userInput;
-      nowPlayingLabel.textContent = userInput;
-    } else {
-      nowPlayingLabel.textContent = timerState.nowPlaying;
-    }
-    
-    musicModal.classList.remove('active');
-    speakers.forEach(speaker => speaker.classList.add('active'));
-    intensityControl.classList.add('active');
+// ====== RESUME TIMER ======
+function resumeTimer() {
+  timerState.isPaused = false;
+  timerState.endTime = Date.now() + timerState.pausedRemaining;
+  pauseBtn.textContent = 'Hold up';
+  if (timerState.musicActive) {
     startNoteEmission();
-  });
-});
-
-// ====== NOW PLAYING INPUT ======
-nowPlayingInput.addEventListener('keypress', (e) => {
-  if (e.key === 'Enter') {
-    const userInput = nowPlayingInput.value.trim();
-    if (userInput) {
-      timerState.musicActive = true;
-      timerState.nowPlaying = userInput;
-      nowPlayingLabel.textContent = userInput;
-      musicModal.classList.remove('active');
-      speakers.forEach(speaker => speaker.classList.add('active'));
-      intensityControl.classList.add('active');
-      startNoteEmission();
-    }
   }
-});
+  animateTimer();
+}
+
+// ====== CANCEL SESSION ======
+function cancelSession() {
+  timerState.isRunning = false;
+  timerState.isPaused = false;
+  stopNoteEmission();
+  stopMotivationalLoop();
+  resetUI();
+}
 
 // ====== TIMER ANIMATION LOOP ======
 function animateTimer() {
   const update = () => {
-    if (!timerState.isRunning) return;
+    if (!timerState.isRunning || timerState.isPaused) return;
     
     const now = Date.now();
     const remaining = Math.max(0, timerState.endTime - now);
@@ -218,11 +259,9 @@ function animateTimer() {
     const minutes = Math.floor(remaining / 60000);
     const seconds = Math.floor((remaining % 60000) / 1000);
     
-    const timeStr = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-    timerDisplay.textContent = timeStr;
+    timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
     
     if (remaining <= 0) {
-      // Timer finished
       timerState.isRunning = false;
       onTimerComplete();
     } else {
@@ -236,55 +275,136 @@ function animateTimer() {
 // ====== TIMER COMPLETE ======
 function onTimerComplete() {
   timerDisplay.textContent = '00:00';
+  
+  // Save session
+  currentSession.endTime = Date.now();
+  currentSession.distractionCount = timerState.distractionCount;
+  currentSession.completed = true;
+  saveSession(currentSession);
+  
+  // Update habit grid
+  markTodayComplete();
+  
+  // Show completion
   countdownOverlay.classList.add('active');
   countdownNumber.textContent = '✓';
-  countdownNumber.style.fontSize = '8rem';
+  countdownNumber.style.fontSize = '6rem';
   
-  speakers.forEach(speaker => speaker.classList.remove('active'));
-  intensityControl.classList.remove('active');
   stopNoteEmission();
+  stopMotivationalLoop();
   
   setTimeout(() => {
     countdownOverlay.classList.remove('active');
-    resetSession();
+    countdownNumber.style.fontSize = '';
+    resetUI();
+    updateAnalytics();
   }, 2000);
 }
 
-// ====== RESET SESSION ======
-function resetSession() {
+// ====== RESET UI ======
+function resetUI() {
   timerState = {
     isRunning: false,
-    selectedMinutes: null,
+    isPaused: false,
+    selectedMinutes: 25,
     startTime: null,
     endTime: null,
-    paused: false,
     pausedTime: null,
+    pausedRemaining: null,
     musicActive: false,
     nowPlaying: '',
+    platform: '',
+    distractionCount: 0,
+    returnCount: 0,
   };
+  
+  currentSession = null;
   
   sessionSetup.style.opacity = '1';
   sessionSetup.style.pointerEvents = 'auto';
   cassetteDoor.classList.remove('closed');
   timerDisplay.textContent = '25:00';
   nowPlayingLabel.textContent = '';
+  platformBadge.textContent = '';
+  platformBadge.classList.remove('visible');
   presetBtns.forEach(b => b.classList.remove('selected'));
   presetBtns[0].classList.add('selected');
-  timerState.selectedMinutes = 25;
+  pauseBtn.disabled = true;
+  giveupBtn.disabled = true;
+  pauseBtn.textContent = 'Hold up';
+  distractionCounter.classList.remove('visible');
+  speakers.forEach(s => s.classList.remove('active'));
+  intensityControl.classList.remove('active');
 }
+
+// ====== UPDATE TIMER DISPLAY ======
+function updateTimerDisplay() {
+  if (!timerState.isRunning && timerState.selectedMinutes) {
+    timerDisplay.textContent = `${String(timerState.selectedMinutes).padStart(2, '0')}:00`;
+  }
+}
+
+// ====== MUSIC SELECTION ======
+silenceBtn.addEventListener('click', () => {
+  timerState.musicActive = false;
+  timerState.platform = 'silence';
+  timerState.nowPlaying = 'Raw focus';
+  currentSession.platform = 'silence';
+  nowPlayingLabel.textContent = 'Raw focus';
+  platformBadge.classList.remove('visible');
+  musicModal.classList.remove('active');
+  speakers.forEach(s => s.classList.remove('active'));
+  intensityControl.classList.remove('active');
+});
+
+document.querySelectorAll('.spotify-btn, .apple-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const platform = btn.classList.contains('spotify-btn') ? 'spotify' : 'apple';
+    timerState.musicActive = true;
+    timerState.platform = platform;
+    currentSession.platform = platform;
+    
+    const userInput = nowPlayingInput.value.trim();
+    timerState.nowPlaying = userInput || (platform === 'spotify' ? 'Spotify' : 'Apple Music');
+    nowPlayingLabel.textContent = timerState.nowPlaying;
+    
+    platformBadge.textContent = platform === 'spotify' ? 'Spotify' : 'Apple';
+    platformBadge.classList.add('visible');
+    
+    musicModal.classList.remove('active');
+    speakers.forEach(s => s.classList.add('active'));
+    intensityControl.classList.add('active');
+    startNoteEmission();
+  });
+});
+
+nowPlayingInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter' && nowPlayingInput.value.trim()) {
+    timerState.musicActive = true;
+    timerState.platform = 'custom';
+    timerState.nowPlaying = nowPlayingInput.value.trim();
+    currentSession.platform = 'custom';
+    nowPlayingLabel.textContent = timerState.nowPlaying;
+    platformBadge.classList.remove('visible');
+    musicModal.classList.remove('active');
+    speakers.forEach(s => s.classList.add('active'));
+    intensityControl.classList.add('active');
+    startNoteEmission();
+  }
+});
 
 // ====== MUSIC NOTE EMISSION ======
 let noteEmissionInterval = null;
 
 function startNoteEmission() {
+  if (noteEmissionInterval) clearInterval(noteEmissionInterval);
+  
   const speakerLeft = document.querySelector('.speaker-left');
   const speakerRight = document.querySelector('.speaker-right');
   
   const emitFromSpeaker = (speaker) => {
-    const intensity = parseInt(musicNoteSlider.value) / 100;
-    
-    // Base emission: 2 notes per second, modified by intensity
-    if (Math.random() > (1 - intensity * 0.8)) {
+    const intensity = parseInt(intensitySlider.value) / 100;
+    if (Math.random() > (1 - intensity * 0.7)) {
       const rect = speaker.getBoundingClientRect();
       const x = rect.left + rect.width / 2;
       const y = rect.top + rect.height / 2;
@@ -298,7 +418,6 @@ function startNoteEmission() {
       note.style.setProperty('--drift', (Math.random() - 0.5) * 80 + 'px');
       
       notesContainer.appendChild(note);
-      
       setTimeout(() => note.remove(), 3000);
     }
   };
@@ -306,7 +425,7 @@ function startNoteEmission() {
   noteEmissionInterval = setInterval(() => {
     emitFromSpeaker(speakerLeft);
     emitFromSpeaker(speakerRight);
-  }, 50);
+  }, 60);
 }
 
 function stopNoteEmission() {
@@ -317,52 +436,374 @@ function stopNoteEmission() {
   notesContainer.innerHTML = '';
 }
 
-// ====== INTENSITY SLIDER ======
-musicNoteSlider.addEventListener('input', (e) => {
-  // Intensity changes affect note emission rate in real-time
-});
-
-// ====== MOTIVATIONAL MESSAGE LOOP ======
-let motivationalInterval = null;
+// ====== MOTIVATIONAL MESSAGES ======
+let motivationalTimeout = null;
 
 function startMotivationalLoop() {
   const showMessage = () => {
-    const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
-    motivationalText.textContent = randomMessage;
-    motivationalPill.style.animation = 'none';
+    if (!timerState.isRunning) return;
     
-    // Trigger reflow to restart animation
+    const message = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+    motivationalText.textContent = message;
+    motivationalPill.classList.remove('visible');
     void motivationalPill.offsetWidth;
-    motivationalPill.style.animation = 'pillFadeInOut 4s ease-in-out';
+    motivationalPill.classList.add('visible');
     
-    // Random interval: 4-6 minutes
+    setTimeout(() => {
+      motivationalPill.classList.remove('visible');
+    }, 4000);
+    
+    // Next message in 4-6 minutes
     const nextInterval = (4 + Math.random() * 2) * 60 * 1000;
-    motivationalInterval = setTimeout(showMessage, nextInterval);
+    motivationalTimeout = setTimeout(showMessage, nextInterval);
   };
   
   // First message after 1 minute
-  motivationalInterval = setTimeout(showMessage, 60000);
+  motivationalTimeout = setTimeout(showMessage, 60000);
 }
+
+function stopMotivationalLoop() {
+  if (motivationalTimeout) {
+    clearTimeout(motivationalTimeout);
+    motivationalTimeout = null;
+  }
+  motivationalPill.classList.remove('visible');
+}
+
+// ====== DISTRACTION TRACKING ======
+document.addEventListener('visibilitychange', () => {
+  if (!timerState.isRunning || timerState.isPaused) return;
+  
+  if (document.hidden) {
+    timerState.distractionCount++;
+    distractionCountEl.textContent = timerState.distractionCount;
+  } else {
+    timerState.returnCount++;
+  }
+});
+
+// ====== SESSION STORAGE ======
+function saveSession(session) {
+  const sessions = getSessions();
+  sessions.push(session);
+  localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+}
+
+function getSessions() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEYS.SESSIONS);
+    return data ? JSON.parse(data) : [];
+  } catch {
+    return [];
+  }
+}
+
+// ====== HABIT GRID ======
+function getHabitData() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEYS.HABIT_DATA);
+    const month = localStorage.getItem(STORAGE_KEYS.MONTH);
+    const currentMonth = new Date().getMonth();
+    
+    if (month !== null && parseInt(month) !== currentMonth) {
+      // New month, reset data
+      localStorage.removeItem(STORAGE_KEYS.HABIT_DATA);
+      localStorage.setItem(STORAGE_KEYS.MONTH, currentMonth.toString());
+      return {};
+    }
+    
+    localStorage.setItem(STORAGE_KEYS.MONTH, currentMonth.toString());
+    return data ? JSON.parse(data) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveHabitData(data) {
+  localStorage.setItem(STORAGE_KEYS.HABIT_DATA, JSON.stringify(data));
+}
+
+function markTodayComplete() {
+  const today = new Date().getDate();
+  const habitData = getHabitData();
+  habitData[today] = (habitData[today] || 0) + 1;
+  saveHabitData(habitData);
+  renderHabitGrid();
+}
+
+function renderHabitGrid() {
+  habitGrid.innerHTML = '';
+  const habitData = getHabitData();
+  const today = new Date().getDate();
+  
+  for (let day = 1; day <= 31; day++) {
+    const dayEl = document.createElement('div');
+    dayEl.className = 'habit-day';
+    dayEl.textContent = day;
+    
+    const count = habitData[day] || 0;
+    if (count > 0) {
+      dayEl.classList.add('completed');
+      if (count >= 3) {
+        dayEl.classList.add('intensity-3');
+      } else if (count >= 2) {
+        dayEl.classList.add('intensity-2');
+      }
+      
+      if (count > 1) {
+        const badge = document.createElement('span');
+        badge.className = 'session-badge';
+        badge.textContent = count;
+        dayEl.appendChild(badge);
+      }
+    }
+    
+    if (day === today) {
+      dayEl.style.border = '2px solid rgba(255, 140, 0, 0.6)';
+    }
+    
+    habitGrid.appendChild(dayEl);
+  }
+  
+  updateHabitStats();
+}
+
+function updateHabitStats() {
+  const sessions = getSessions();
+  const habitData = getHabitData();
+  
+  // Total sessions
+  totalSessionsEl.textContent = sessions.length;
+  
+  // Total minutes
+  const totalMins = sessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
+  totalMinutesEl.textContent = totalMins;
+  
+  // Current streak
+  let streak = 0;
+  const today = new Date().getDate();
+  for (let day = today; day >= 1; day--) {
+    if (habitData[day] && habitData[day] > 0) {
+      streak++;
+    } else {
+      break;
+    }
+  }
+  currentStreakEl.textContent = streak;
+}
+
+// ====== RESET HABIT ======
+resetHabitBtn.addEventListener('click', () => {
+  if (confirm('Reset the habit grid for this month? This cannot be undone.')) {
+    localStorage.removeItem(STORAGE_KEYS.HABIT_DATA);
+    renderHabitGrid();
+  }
+});
+
+// ====== ANALYTICS ======
+function updateAnalytics() {
+  const sessions = getSessions();
+  
+  if (sessions.length === 0) {
+    peakHourEl.textContent = '—';
+    cleanestHourEl.textContent = '—';
+    distractedHourEl.textContent = '—';
+    renderEmptyCharts();
+    return;
+  }
+  
+  // Group sessions by hour
+  const hourData = {};
+  for (let h = 0; h < 24; h++) {
+    hourData[h] = { count: 0, totalDistractions: 0 };
+  }
+  
+  sessions.forEach(session => {
+    const hour = new Date(session.startTime).getHours();
+    hourData[hour].count++;
+    hourData[hour].totalDistractions += session.distractionCount || 0;
+  });
+  
+  // Find peak hour (most sessions)
+  let peakHour = 0;
+  let maxSessions = 0;
+  for (let h = 0; h < 24; h++) {
+    if (hourData[h].count > maxSessions) {
+      maxSessions = hourData[h].count;
+      peakHour = h;
+    }
+  }
+  peakHourEl.textContent = formatHour(peakHour);
+  
+  // Find cleanest hour (lowest avg distractions with at least 1 session)
+  let cleanestHour = null;
+  let minAvgDistractions = Infinity;
+  for (let h = 0; h < 24; h++) {
+    if (hourData[h].count > 0) {
+      const avg = hourData[h].totalDistractions / hourData[h].count;
+      if (avg < minAvgDistractions) {
+        minAvgDistractions = avg;
+        cleanestHour = h;
+      }
+    }
+  }
+  cleanestHourEl.textContent = cleanestHour !== null ? formatHour(cleanestHour) : '—';
+  
+  // Find most distracted hour
+  let distractedHour = null;
+  let maxAvgDistractions = -1;
+  for (let h = 0; h < 24; h++) {
+    if (hourData[h].count > 0) {
+      const avg = hourData[h].totalDistractions / hourData[h].count;
+      if (avg > maxAvgDistractions) {
+        maxAvgDistractions = avg;
+        distractedHour = h;
+      }
+    }
+  }
+  distractedHourEl.textContent = distractedHour !== null ? formatHour(distractedHour) : '—';
+  
+  // Render charts
+  renderSessionsChart(hourData);
+  renderDistractionsChart(hourData);
+}
+
+function formatHour(hour) {
+  if (hour === 0) return '12 AM';
+  if (hour === 12) return '12 PM';
+  if (hour < 12) return `${hour} AM`;
+  return `${hour - 12} PM`;
+}
+
+function renderSessionsChart(hourData) {
+  sessionsChart.innerHTML = '';
+  
+  let maxCount = 0;
+  for (let h = 0; h < 24; h++) {
+    if (hourData[h].count > maxCount) maxCount = hourData[h].count;
+  }
+  
+  for (let h = 0; h < 24; h++) {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const height = maxCount > 0 ? (hourData[h].count / maxCount) * 100 : 0;
+    bar.style.height = `${Math.max(height, 3)}%`;
+    
+    if (h % 4 === 0) {
+      const label = document.createElement('span');
+      label.className = 'bar-label';
+      label.textContent = formatHourShort(h);
+      bar.appendChild(label);
+    }
+    
+    if (hourData[h].count > 0) {
+      const value = document.createElement('span');
+      value.className = 'bar-value';
+      value.textContent = hourData[h].count;
+      bar.appendChild(value);
+    }
+    
+    sessionsChart.appendChild(bar);
+  }
+}
+
+function renderDistractionsChart(hourData) {
+  distractionsChart.innerHTML = '';
+  
+  let maxAvg = 0;
+  for (let h = 0; h < 24; h++) {
+    if (hourData[h].count > 0) {
+      const avg = hourData[h].totalDistractions / hourData[h].count;
+      if (avg > maxAvg) maxAvg = avg;
+    }
+  }
+  
+  for (let h = 0; h < 24; h++) {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    
+    if (hourData[h].count > 0) {
+      const avg = hourData[h].totalDistractions / hourData[h].count;
+      const height = maxAvg > 0 ? (avg / maxAvg) * 100 : 0;
+      bar.style.height = `${Math.max(height, 3)}%`;
+      bar.style.background = 'linear-gradient(180deg, rgba(255, 100, 100, 0.8) 0%, rgba(200, 100, 255, 0.6) 100%)';
+    } else {
+      bar.style.height = '3%';
+      bar.style.opacity = '0.3';
+    }
+    
+    if (h % 4 === 0) {
+      const label = document.createElement('span');
+      label.className = 'bar-label';
+      label.textContent = formatHourShort(h);
+      bar.appendChild(label);
+    }
+    
+    distractionsChart.appendChild(bar);
+  }
+}
+
+function renderEmptyCharts() {
+  sessionsChart.innerHTML = '';
+  distractionsChart.innerHTML = '';
+  
+  for (let h = 0; h < 24; h++) {
+    const bar1 = document.createElement('div');
+    bar1.className = 'bar';
+    bar1.style.height = '3%';
+    bar1.style.opacity = '0.3';
+    if (h % 4 === 0) {
+      const label = document.createElement('span');
+      label.className = 'bar-label';
+      label.textContent = formatHourShort(h);
+      bar1.appendChild(label);
+    }
+    sessionsChart.appendChild(bar1);
+    
+    const bar2 = bar1.cloneNode(true);
+    distractionsChart.appendChild(bar2);
+  }
+}
+
+function formatHourShort(hour) {
+  if (hour === 0) return '12a';
+  if (hour === 12) return '12p';
+  if (hour < 12) return `${hour}a`;
+  return `${hour - 12}p`;
+}
+
+// ====== CONTACT FORM ======
+contactForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const email = document.getElementById('contactEmail');
+  const message = document.getElementById('contactMessage');
+  
+  // Fake submit
+  contactSuccess.classList.add('visible');
+  email.value = '';
+  message.value = '';
+  
+  setTimeout(() => {
+    contactSuccess.classList.remove('visible');
+  }, 3000);
+});
 
 // ====== INITIALIZE ======
 function init() {
-  // Set initial state
   timerState.selectedMinutes = 25;
   presetBtns[0].classList.add('selected');
   timerDisplay.textContent = '25:00';
   
-  // Update timer display in real time even when session hasn't started
-  const updateDisplayInterval = setInterval(() => {
-    if (!timerState.isRunning) {
-      // Just display the selected minutes
-      if (timerState.selectedMinutes) {
-        timerDisplay.textContent = `${String(timerState.selectedMinutes).padStart(2, '0')}:00`;
-      }
-    }
-  }, 100);
+  // Inject blob gradients
+  injectBlobGradients();
+  
+  // Render habit grid
+  renderHabitGrid();
+  
+  // Update analytics
+  updateAnalytics();
 }
 
-// Inject SVG gradients into the blob background
 function injectBlobGradients() {
   const svg = document.querySelector('.blob-svg');
   const defsElement = svg.querySelector('defs');
@@ -417,14 +858,12 @@ function injectBlobGradients() {
   });
 }
 
-// Initialize on load
-document.addEventListener('DOMContentLoaded', () => {
-  injectBlobGradients();
-  init();
-});
+// Start app
+document.addEventListener('DOMContentLoaded', init);
 
-// Ensure timer stays accurate even if tab loses focus
+// Timer accuracy on visibility change
 document.addEventListener('visibilitychange', () => {
-  // The animateTimer function uses Date.now() which is always accurate
-  // regardless of tab visibility, so no special handling needed
+  if (!document.hidden && timerState.isRunning && !timerState.isPaused) {
+    animateTimer();
+  }
 });
