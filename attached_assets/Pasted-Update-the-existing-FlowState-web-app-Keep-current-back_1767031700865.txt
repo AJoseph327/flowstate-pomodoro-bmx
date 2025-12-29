@@ -1,0 +1,152 @@
+Update the existing FlowState web app. Keep current background animation and boombox core, but apply the changes below.
+
+Tech rules:
+
+HTML, CSS, JS only
+
+Use localStorage to simulate login and paid status
+
+Responsive desktop and mobile
+
+Clean structure and comments
+
+PART 1: Boombox improvement pass
+Goal: Make it read as a real boombox, not a briefcase.
+
+Resize and proportions
+
+Reduce boombox size slightly overall
+
+Make boombox wider than tall (classic boombox proportions)
+
+Reduce height by about 15 to 25 percent
+
+Add slightly more curvature and layered edges so it feels like hardware
+
+Handle fix
+
+Handle should not feel like luggage
+
+Make it thinner, more “metal bar” looking
+
+Lower it closer to the top body and slightly offset so it feels attached, not floating
+
+Add boombox identity details
+
+Add a small antenna on the top right (angled)
+
+Add a top control strip with small buttons labeled PLAY, STOP, REC (they can be decorative)
+
+Improve speaker grills using subtle dot pattern or radial grille texture
+
+PART 2: Real website header and navigation
+Add a real header nav bar:
+
+Left: FlowState logo wordmark
+
+Center links: Home, Habit Tracker, Peak Times, What the Focus Says
+
+Right: Sign up, Log in, Upgrade
+
+On mobile: show hamburger icon that opens a dropdown menu with the same links and auth buttons
+
+Header should be sticky at top with subtle blur background
+
+PART 3: Below the fold sections and correct order
+Below the hero, build sections in this exact order:
+
+Habit Tracker
+
+Testimonials
+
+Peak Times
+
+Contact Us
+
+What the Focus Says (must be last)
+
+Section styling:
+
+Use consistent card styles, soft shadows, dark glass panels, readable text
+
+Keep copy short, fun, modern
+
+Make scroll experience feel like a real product landing page
+
+PART 4: Habit tracker rules and gating
+Habit Tracker:
+
+Show a 31 day grid (squares)
+
+Each completed session increments today’s square
+
+Use localStorage to store per day session counts
+
+Gating rules:
+
+If user is not logged in, show only Day 1 square and blur the rest with a lock overlay that says:
+“Log in to unlock your streak.”
+
+If logged in but not paid, show only first 7 days, blur the rest with overlay:
+“Upgrade to unlock the full month.”
+
+If paid, show all 31 days
+
+PART 5: Peak Times analytics and gating
+Peak Times section:
+
+Track session start times and distractions (tab switches)
+
+Show simple insights and charts (charts optional)
+
+If user is not logged in, show the entire Peak Times section locked with an overlay:
+“Locked. Log in to see your peak focus windows.”
+
+If logged in but not paid, show it locked with:
+“Upgrade to unlock Peak Times.”
+
+PART 6: Simulated auth UI
+Create fake auth states using localStorage:
+
+localStorage.isLoggedIn = "true" or "false"
+
+localStorage.isPaid = "true" or "false"
+
+Buttons:
+
+Log in sets isLoggedIn true
+
+Log out sets isLoggedIn false and isPaid false
+
+Upgrade sets isPaid true (only if logged in, otherwise prompt login)
+
+No backend needed. This is purely UI and localStorage.
+
+PART 7: What the Focus Says section (last)
+This is the final section and should feel fun:
+
+A feed of short witty motivational lines
+
+Not cringe
+
+Short, punchy
+
+Add a “shuffle” button to show a new line
+
+If not logged in, show only 3 lines and lock the rest
+
+Important:
+
+Do not use copyrighted quotes from real people
+
+Generate original lines inspired by motivational energy and Gen Z humor
+
+DELIVERABLES
+
+Update index.html, styles.css, script.js
+
+Keep code organized and commented
+
+Ensure the boombox silhouette reads as a boombox, not a briefcase
+
+Ensure gating and nav work on mobile and desktop
