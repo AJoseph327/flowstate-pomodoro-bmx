@@ -1,0 +1,220 @@
+Current problem: the boombox does not look like a real boombox. It looks like a flat rectangle with two circles. Redesign it to look unmistakably like a boombox, while keeping the current animated blob background and music notes emitter.
+
+Also implement Phase 2 product features: habit grid, distraction tracking, peak times analytics, and below-the-fold landing sections.
+
+Tech constraints:
+
+Keep HTML, CSS, JS only
+
+Use localStorage for persistence
+
+Modularize JS into clear functions
+
+Keep it responsive
+
+PART A: BOOMBOX V2 REDESIGN (MUST FIX)
+
+Make the centerpiece feel like a real boombox with recognizable parts:
+
+Handle
+
+Add a top handle arch above the body (rounded rectangle outline or filled)
+
+Slight depth and shadow, looks attached
+
+Body shape and layers
+
+Use a layered chassis: an outer body, then an inner faceplate panel
+
+Outer body slightly darker, inner faceplate slightly lighter
+
+Add subtle bevel or gradient to suggest depth
+
+Add small “feet” at bottom corners
+
+Cassette deck
+
+Create a real cassette deck area in the center:
+
+Cassette door frame
+
+Cassette window glass (semi transparent)
+
+Inside: timer and “now playing” label
+
+Keep the cassette door closing animation:
+
+Door slides down from top of cassette frame
+
+Door has a lip edge and subtle shadow
+
+Controls row (top right area)
+
+Add 2 to 3 knobs (circular) and 3 to 5 small buttons
+
+Knobs have ticks or notches
+
+Buttons are small rounded rectangles
+
+One button is “Lock in” (primary accent)
+
+One is “Pause”
+
+One is “Give up” (make it smaller and not screaming)
+
+Speaker design upgrade
+
+Speakers should look like hardware:
+
+Outer ring
+
+Inner grille texture (use repeating radial gradient or subtle dot pattern)
+
+A small center cap
+
+Speakers glow slightly when music mode is active
+
+Music notes should emit from speaker centers (visible, colorful)
+
+“Now playing” cassette label
+
+Display “NOW PLAYING” plus track title in the cassette area
+
+Add a small platform badge (Spotify or Apple Music)
+
+Make it look like printed label text, not huge UI headings
+
+UI cleanup
+
+Reduce the feel of “big rectangle UI card”
+
+Add hardware details: screws (small circles), vents (small slits), or subtle lines
+
+Keep style consistent with the blob background, but prioritize boombox readability
+
+PART B: PHASE 2 PRODUCT FEATURES (ADD)
+
+B1) Habit grid (31 days)
+
+Add a “Habit Tracker” section below the hero
+
+Create a 31 box grid (7 columns layout is fine)
+
+Each completed session marks the current day as complete
+
+If multiple sessions in a day, show intensity:
+
+either darker glow or a small number badge
+
+Save per day session count in localStorage
+
+Add a “Reset month” button (confirm before resetting)
+
+B2) Session logging
+
+Every completed session should create a session record:
+
+timestamp start
+
+timestamp end
+
+duration minutes
+
+platform chosen (spotify, apple, silence)
+
+distraction count
+
+Store an array of sessions in localStorage
+
+B3) Distraction tracking
+
+Track tab visibility changes during active session:
+
+When document becomes hidden, increment distraction count
+
+Track “return to tab” count too
+
+Do not spam alerts
+
+Use this data in analytics
+
+B4) Peak times analytics section
+
+Add a “Peak Times” section below Habit Tracker
+
+Compute insights from sessions:
+
+Most common start hour
+
+Least distracted hour
+
+Average distractions by hour
+
+Display:
+
+A bar chart of sessions by hour (optional Chart.js)
+
+A second bar chart of average distractions by hour
+
+Add plain-text insights at top:
+
+“You lock in most at: X”
+
+“Your cleanest focus window: Y”
+
+“Your most distracted hour: Z”
+
+B5) Landing page sections
+Add a below-the-fold layout with these sections in this order:
+
+Testimonials
+
+3 to 6 testimonial cards, playful Gen Z tone, not cringe
+
+Example vibe: self-aware, funny, focused
+
+Do not overuse slang
+
+Habit Tracker (grid)
+
+Peak Times (charts and insights)
+
+Contact Us
+
+Simple contact card with email input and message box (no backend)
+
+A fake submit button that shows “Message drafted” and clears inputs
+
+PART C: COPY AND MICROCOPY
+
+Rewrite UI copy so it feels fun and modern:
+
+CTA: “Lock in”
+
+Music prompt: “Pick your soundtrack”
+
+Silence option: “Raw focus”
+
+Pause: “Hold up”
+
+Give up: “I’m folding” (or something funny but not corny)
+
+Motivation lines: short, confident, witty, supportive
+
+Important constraint:
+
+Do NOT use copyrighted quotes from real people
+
+Generate original lines inspired by motivational styles
+
+DELIVERABLES
+
+Update index.html, styles.css, script.js
+
+Keep code clean and commented
+
+Ensure boombox looks like a boombox at first glance
+
+Ensure habit grid and analytics persist via localStorage
+
+Make responsive for laptop and mobile
