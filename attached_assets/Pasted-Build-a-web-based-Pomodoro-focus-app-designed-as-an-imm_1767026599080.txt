@@ -1,0 +1,89 @@
+Build a web-based Pomodoro focus app designed as an immersive environment, not a traditional productivity tool.
+
+Visual style:
+
+Dark mode by default
+
+Full-screen animated background using slow, organic, lava-lamp-style blob visuals
+
+Background consists of liquid gradients and amorphous shapes that gently morph over time
+
+Colors include deep reds, oranges, magentas, purples, and occasional cool blues
+
+Motion is slow, smooth, and hypnotic, never sharp or distracting
+
+Background animation must continue even while the timer runs and when the tab regains focus
+
+Centerpiece:
+
+A stylized, minimal boombox centered on the screen
+
+Rounded edges, soft glow, slight depth
+
+Not photorealistic, symbolic and modern
+
+Speakers visible on left and right
+
+The center panel of the boombox displays the Pomodoro timer
+
+Timer:
+
+Large, clean numbers inside the boombox (examples: 25, 45, 55)
+
+Clicking the timer opens a subtle selection state within the boombox
+
+User selects session length, then presses Continue
+
+When Continue is pressed, the boombox visually closes to signal commitment
+
+Music interaction:
+
+After starting a session, ask: “Do you want to connect your music?”
+
+Allow simple Spotify or Apple Music connection via external link or manual trigger
+
+Do not implement full OAuth unless required
+
+When music is playing, the boombox speakers softly glow or pulse
+
+Music visuals:
+
+Small abstract music-note-like shapes float out of the speakers
+
+Notes are subtle, rounded, and organic, not literal emojis
+
+Colors adapt to the music vibe (warm or cool tones)
+
+Motion is slow and calming, like bubbles drifting
+
+Motivational messages:
+
+Every 3 to 5 minutes, display a short motivational message
+
+Messages appear in a hand-drawn-style speech bubble
+
+Bubble looks sketched and slightly imperfect
+
+Bubble appears as if coming from the boombox
+
+Text fades in and out gently without interrupting focus
+
+Messages are short and grounded (e.g. “Stay here.” “Keep going.”)
+
+Technical requirements:
+
+Use HTML, CSS, and JavaScript
+
+Use requestAnimationFrame or CSS animations for smooth background motion
+
+Timer must remain accurate even if the tab loses focus
+
+Clean file structure
+
+Comment key decisions and animation logic
+
+Overall goal:
+
+Create a calm, immersive focus space that feels alive, supportive, and visually engaging
+
+Prioritize atmosphere, motion, and emotional comfort over features
